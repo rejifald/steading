@@ -49,6 +49,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- The app finds the tools Homebrew installs. Started from Finder or at login it had launchd's
+  `PATH`, so `git` could not run the `git-lfs` filter or a Homebrew credential helper, and a
+  repository's `gate` and `after` scripts could not find their own commands. The app now adds
+  the Homebrew folders to its `PATH` at startup (the `launch-path` crate).
+
 - The build now takes the app's commands from the invoke handler and fails unless
   `capabilities/popover.json` grants exactly those, so a new command cannot ship that the
   popover is not allowed to call (reap shipped two such commands).
