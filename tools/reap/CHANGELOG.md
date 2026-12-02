@@ -78,6 +78,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- The app finds the tools Homebrew installs. Started from Finder or at login it had launchd's
+  `PATH`, so `git` could not run the `git-lfs` filter: saving a dirty merged worktree in a
+  repository with LFS files failed with `git-lfs: command not found` and the worktree stayed
+  *refused*. The app now adds the Homebrew folders to its `PATH` at startup (the
+  `launch-path` crate), for every command it starts; `gh` is looked up the same way.
+
 - *Save and remove* and deleting a saved salvage failed with "Command … not allowed by ACL":
   the app registered `save_and_remove` and `delete_salvaged` but never granted them to the
   popover. The build now takes its commands from the invoke handler and fails unless

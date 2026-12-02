@@ -18,6 +18,7 @@ command-grants = { path = "../../../crates/command-grants" }
 [dependencies]
 tether-core = { path = "../core" }
 find-clones = { path = "../../../crates/find-clones" }
+launch-path = { path = "../../../crates/launch-path" }
 tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
 serde = { version = "1", features = ["derive"] }
 anyhow = "1"

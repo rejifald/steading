@@ -17,6 +17,7 @@ command-grants = { path = "../../../crates/command-grants" }
 
 [dependencies]
 reap-core = { path = "../core" }
+launch-path = { path = "../../../crates/launch-path" }
 tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
 serde = { version = "1", features = ["derive"] }
 anyhow = "1"

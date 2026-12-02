@@ -1701,6 +1701,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "launch-path"
+version = "0.1.0"
+dependencies = [
+ "tempfile",
+]
+
+[[package]]
 name = "libappindicator"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2442,6 +2449,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "command-grants",
+ "launch-path",
  "reap-core",
  "serde",
  "tauri",
@@ -2456,6 +2464,7 @@ dependencies = [
  "chrono",
  "clap",
  "find-clones",
+ "launch-path",
  "libc",
  "serde",
  "serde_json",
@@ -3370,6 +3379,7 @@ dependencies = [
  "chrono",
  "command-grants",
  "find-clones",
+ "launch-path",
  "serde",
  "tauri",
  "tauri-build",
