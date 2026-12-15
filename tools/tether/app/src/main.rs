@@ -10,6 +10,9 @@ mod window;
 mod worker;
 
 fn main() {
+    // Before any thread: launchd's PATH lacks Homebrew, so git could not run the git-lfs
+    // filter, a credential helper or a script's own commands.
+    launch_path::extend_for_children();
     // Finder and launchd may pass `-psn_…`; anything else is a CLI call.
     let args: Vec<_> = std::env::args_os().collect();
     let cli = args

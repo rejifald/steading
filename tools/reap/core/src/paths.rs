@@ -18,26 +18,11 @@ pub struct Paths {
     pub gh: OsString,
 }
 
-/// Where Homebrew installs `gh` on Apple silicon and on Intel. An app started from Finder or at
-/// login gets launchd's `PATH`, which has neither.
-const HOMEBREW_GH: &[&str] = &["/opt/homebrew/bin/gh", "/usr/local/bin/gh"];
-
-/// `gh` on `search_path` if it is there, else the first Homebrew install that exists, else the
-/// bare name (which then fails as "not installed").
+/// `gh` on `search_path`, else in a Homebrew folder (`launch_path::TOOL_FOLDERS`), else the bare
+/// name, which then fails as "not installed". The app adds those folders to its `PATH` at
+/// startup; this keeps the lookup right for a caller that did not.
 fn find_gh(search_path: Option<&std::ffi::OsStr>) -> OsString {
-    let on_path = search_path
-        .into_iter()
-        .flat_map(std::env::split_paths)
-        .map(|folder| folder.join("gh"))
-        .find(|candidate| candidate.is_file());
-    on_path
-        .or_else(|| {
-            HOMEBREW_GH
-                .iter()
-                .map(PathBuf::from)
-                .find(|candidate| candidate.is_file())
-        })
-        .map_or_else(|| "gh".into(), PathBuf::into_os_string)
+    launch_path::find("gh", search_path).map_or_else(|| "gh".into(), PathBuf::into_os_string)
 }
 
 impl Paths {
@@ -178,10 +163,11 @@ mod tests {
     #[test]
     fn without_gh_on_path_a_homebrew_install_or_the_bare_name_is_used() {
         let dir = tempfile::tempdir().unwrap();
-        let expected = HOMEBREW_GH
+        let expected = launch_path::TOOL_FOLDERS
             .iter()
-            .find(|candidate| Path::new(candidate).is_file())
-            .map_or_else(|| OsString::from("gh"), OsString::from);
+            .map(|folder| Path::new(folder).join("gh"))
+            .find(|candidate| candidate.is_file())
+            .map_or_else(|| OsString::from("gh"), PathBuf::into_os_string);
 
         assert_eq!(find_gh(Some(dir.path().as_os_str())), expected);
         assert_eq!(find_gh(None), expected);
