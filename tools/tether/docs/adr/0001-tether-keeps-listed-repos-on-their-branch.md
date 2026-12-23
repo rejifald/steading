@@ -40,7 +40,7 @@ Existing tools were checked first (owner question, 2026-10-26):
    entry per clone: `path`, `branch`, `mode` (`follow` or `mirror`), and optional `remote`
    (default `origin`) and `interval` (default 5 min). `git tether add` / `git tether remove` and the
    tray's *Add repository…* edit the file. Nothing is synced that is not listed.
-2. **One writer per clone.** `git tether add` refuses concord's clone (`~/Development/handbook`,
+2. **One writer per clone.** `git tether add` refuses concord's clone (the default clone under `~/Development`,
    or `CONCORD_REPO_DIR`) while concord is installed, since ADR 0002 rule 2 gives that
    clone to concord. It also refuses a path that is a linked worktree instead of a main
    clone.
