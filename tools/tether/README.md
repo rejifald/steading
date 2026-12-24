@@ -160,7 +160,7 @@ without tether knowing anything about that tool ([ADR 0004](docs/adr/0004-repos-
 
 ```toml
 [[repo]]
-path = "~/Development/handbook"
+path = "~/Development/example-notes"
 branch = "main"
 gate = "my-tool idle"        # asked before a background sync
 after = "my-tool reconcile"  # run after a sync moved the tip
@@ -200,7 +200,7 @@ Also in the config dir: `state.json` (last sync, state and reason per repo),
 | Variable | Default |
 |---|---|
 | `TETHER_CONFIG_DIR` | `~/.config/tether` |
-| `TETHER_CONCORD_REPO_DIR` | concord's `CONCORD_REPO_DIR`, else `~/Development/handbook`: the clone `add` refuses while concord is installed (`~/Applications/concord.app` or `~/Library/LaunchAgents/io.github.rejifald.concord.plist` exists) |
+| `TETHER_CONCORD_REPO_DIR` | concord's `CONCORD_REPO_DIR`, else a fixed default clone under `~/Development`: the clone `add` refuses while concord is installed (`~/Applications/concord.app` or `~/Library/LaunchAgents/io.github.rejifald.concord.plist` exists) |
 | `TETHER_GIT` | `git` on `PATH` (tests use a logging wrapper) |
 
 ## Menu (rule 11, ADR 0002)

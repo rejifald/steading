@@ -17,7 +17,7 @@ pub struct Paths {
     /// `~/.config/tether`, or `TETHER_CONFIG_DIR`.
     pub config: PathBuf,
     /// The clone concord owns: `TETHER_CONCORD_REPO_DIR`, else concord's own
-    /// `CONCORD_REPO_DIR`, else `~/Development/handbook` (rule 2).
+    /// `CONCORD_REPO_DIR`, else a fixed default under `~/Development` (rule 2).
     pub concord_repo: PathBuf,
     /// The `git` binary: `TETHER_GIT`, else `git` on `PATH`. Tests point it at
     /// a wrapper that logs every call.

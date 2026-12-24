@@ -28,7 +28,7 @@ tether must make room for that without learning anything about Claude: it is a g
 
    ```toml
    [[repo]]
-   path = "~/Development/handbook"
+   path = "~/Development/example-notes"
    branch = "main"
    gate = "concord idle"
    after = "concord reconcile"
