@@ -254,7 +254,7 @@ fn under_pressure(
             && !ctx.dry_run
             && let Ok(mut report) = read_only(&ctx.paths, repo, now)
         {
-            report::measure(&ctx.paths, &mut report);
+            report::measure(&ctx.paths, ctx.sizes(), &mut report, now);
             outcome.report = report;
         }
     }
@@ -302,7 +302,7 @@ fn pass(
         Err(why) => {
             outcome.skipped = Some(why);
             outcome.report = read_only(paths, repo, now)?;
-            report::measure(paths, &mut outcome.report);
+            report::measure(paths, ctx.sizes(), &mut outcome.report, now);
             return Ok(());
         }
     };
@@ -310,7 +310,7 @@ fn pass(
     // Sizes are display-only: walk the folders after the lock is released.
     drop(lock);
     result?;
-    report::measure(paths, &mut outcome.report);
+    report::measure(paths, ctx.sizes(), &mut outcome.report, now);
     Ok(())
 }
 

@@ -15,7 +15,7 @@ use serde::Serialize;
 
 use crate::classify::{self, Dirt, Facts, InUse, Merge, Rules, State};
 use crate::config::{Config, Policy, Repo};
-use crate::disk_usage;
+use crate::disk_usage::{self, Sizes};
 use crate::git;
 use crate::github::{self, PullRequest, PullRequestState, PullRequests};
 use crate::in_use::WorkingDirectories;
@@ -162,15 +162,21 @@ pub struct Report {
 /// Fails when `repos.toml` cannot be read; a repo that cannot be read only fills its own
 /// `error`.
 pub fn report(paths: &Paths, now: DateTime<Utc>) -> Result<Report> {
-    report_with(paths, &volume::read, now)
+    report_with(paths, &volume::read, &Sizes::default(), now)
 }
 
-/// [`report`] with `read_volume` reading the free space, so a test can fake a low volume.
+/// [`report`] with `read_volume` reading the free space, so a test can fake a low volume, and
+/// with the `sizes` measured so far, so an app that reports again and again measures them once.
 ///
 /// # Errors
 ///
 /// Fails when `repos.toml` cannot be read.
-pub fn report_with(paths: &Paths, read_volume: &ReadVolume, now: DateTime<Utc>) -> Result<Report> {
+pub fn report_with(
+    paths: &Paths,
+    read_volume: &ReadVolume,
+    sizes: &Sizes,
+    now: DateTime<Utc>,
+) -> Result<Report> {
     let repos = Config::load(paths)?.repos(paths)?;
     let memories = state_file::load(paths);
     let directories = WorkingDirectories::read().map_err(|e| format!("{e:#}"));
@@ -187,7 +193,7 @@ pub fn report_with(paths: &Paths, read_volume: &ReadVolume, now: DateTime<Utc>) 
                     |e| unreadable(paths, repo, &e),
                     |inspection| {
                         let mut report = inspection.report;
-                        measure(paths, &mut report);
+                        measure(paths, sizes, &mut report, now);
                         report
                     },
                 )
@@ -436,18 +442,20 @@ pub(crate) struct Inspection {
     pub worktrees: Vec<Inspected>,
 }
 
-/// Fills each row's `size_bytes` by walking its folder. Kept out of [`inspect`] so a pass that
-/// holds the clone lock never waits on the disk; sizes are display-only.
-pub(crate) fn measure(paths: &Paths, report: &mut RepoReport) {
+/// Fills each row's `size_bytes` from `sizes`, walking only the folders whose size is missing or
+/// old. Kept out of [`inspect`] so a pass that holds the clone lock never waits on the disk;
+/// these sizes are display-only, and the pressure pass measures what it may remove itself.
+pub(crate) fn measure(paths: &Paths, sizes: &Sizes, report: &mut RepoReport, now: DateTime<Utc>) {
     let folders: Vec<_> = report
         .worktrees
         .iter()
         .map(|row| paths.expand(&row.path))
         .collect();
-    for (row, size) in report
-        .worktrees
-        .iter_mut()
-        .zip(disk_usage::measure_all(&folders))
+    for (row, size) in
+        report
+            .worktrees
+            .iter_mut()
+            .zip(sizes.measure(&folders, now, disk_usage::SHOWN_MAX_AGE))
     {
         row.size_bytes = size;
     }

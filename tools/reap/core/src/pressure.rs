@@ -295,6 +295,19 @@ fn survey(
     survey
 }
 
+/// Sizes the candidates again unless this pass already did: a shown size may be hours old, and
+/// these decide which worktrees go and how many.
+fn measure_afresh(ctx: &Ctx, candidates: &mut [Candidate], now: DateTime<Utc>) {
+    let folders: Vec<_> = candidates
+        .iter()
+        .map(|candidate| candidate.folder.clone())
+        .collect();
+    let sizes = ctx.sizes().measure(&folders, now, chrono::Duration::zero());
+    for (candidate, bytes) in candidates.iter_mut().zip(sizes) {
+        candidate.bytes = bytes.unwrap_or(0);
+    }
+}
+
 /// The repos on a volume for which it is low.
 fn low_for(repos: &[Repo], volume: &Volume, available: u64, here: &BTreeSet<usize>) -> Vec<usize> {
     here.iter()
@@ -397,7 +410,7 @@ impl Reports<'_> {
             self.cache.entry(index).or_insert_with(|| {
                 let mut report =
                     sweep::read_only(&self.ctx.paths, &self.repos[index], self.now).ok()?;
-                report::measure(&self.ctx.paths, &mut report);
+                report::measure(&self.ctx.paths, self.ctx.sizes(), &mut report, self.now);
                 Some(report)
             });
         }
@@ -454,7 +467,8 @@ pub(crate) fn pass(ctx: &Ctx, repos: &[Repo], now: DateTime<Utc>) -> Result<Vec<
             continue;
         }
         reports.load(&set);
-        let found = survey(paths, repos, &reports.of(&set), here, &active);
+        let mut found = survey(paths, repos, &reports.of(&set), here, &active);
+        measure_afresh(ctx, &mut found.eligible, now);
         pressures.push(relieve(
             ctx,
             repos,

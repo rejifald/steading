@@ -10,9 +10,11 @@ use std::ffi::OsStr;
 use std::io;
 use std::path::Path;
 use std::process::Output;
+use std::sync::Arc;
 
 use anyhow::{Context, Result, bail};
 
+use crate::disk_usage::Sizes;
 use crate::git;
 use crate::paths::Paths;
 use crate::volume::{self, ReadVolume, Volume};
@@ -23,6 +25,8 @@ pub struct Ctx {
     log: RefCell<Vec<String>>,
     /// Reads a folder's volume and its free space; tests replace it (rule 17).
     volumes: Box<ReadVolume>,
+    /// The worktree sizes measured so far.
+    sizes: Arc<Sizes>,
 }
 
 impl Ctx {
@@ -33,7 +37,20 @@ impl Ctx {
             dry_run,
             log: RefCell::new(Vec::new()),
             volumes: Box::new(volume::read),
+            sizes: Arc::default(),
         }
+    }
+
+    /// Shares the sizes earlier passes measured, so this one does not measure them again.
+    #[must_use]
+    pub fn with_sizes(mut self, sizes: Arc<Sizes>) -> Self {
+        self.sizes = sizes;
+        self
+    }
+
+    #[must_use]
+    pub fn sizes(&self) -> &Sizes {
+        &self.sizes
     }
 
     /// Replaces the free-space reader, so a test can fake a low volume.

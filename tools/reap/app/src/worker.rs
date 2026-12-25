@@ -17,6 +17,7 @@ use reap_core::ctx::Ctx;
 use reap_core::in_use::WorkingDirectories;
 use reap_core::report::{self, Report};
 use reap_core::sweep::{self, Swept};
+use reap_core::volume;
 use tauri::AppHandle;
 
 use crate::logic::{self, Event};
@@ -91,9 +92,10 @@ fn pass(app: &AppHandle, state: &Arc<State>, needed_you: &mut HashSet<String>, i
 fn sweep_or_read(state: &State) -> Result<(Report, Swept)> {
     let now = Utc::now();
     if state.paths.is_paused() {
-        return Ok((report::report(&state.paths, now)?, Swept::default()));
+        let report = report::report_with(&state.paths, &volume::read, &state.sizes, now)?;
+        return Ok((report, Swept::default()));
     }
-    let ctx = Ctx::new(state.paths.clone(), false);
+    let ctx = Ctx::new(state.paths.clone(), false).with_sizes(state.sizes.clone());
     // Every pass is followed by the pressure pass over the volumes (ADR low-disk-skips-the-grace).
     let swept = sweep::sweep_all(&ctx, Duration::ZERO, now)?;
     let repos = swept
