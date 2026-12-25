@@ -261,18 +261,12 @@ runs nothing mutating and that an unchanged remote is not fetched.
 
 ### CI
 
-`.github/workflows/ci.yml` runs on a self-hosted runner (labels `faber`,
-`docker`), a throwaway Linux container per job: the sensitive-information scan,
-installer syntax, formatting, clippy and tests for `tether-core` (the core and
-the CLI), and the UI's typecheck, tests and build. The Tauri app crate is
-macOS-only, so CI does not build it; the lefthook hooks check the whole
-workspace on every commit and push, so install them (`lefthook install`).
-
-That runner serves only private repositories. **When this repository goes
-public, CI moves to GitHub-hosted runners** (free for public repositories, and
-no code from outside runs on a self-hosted machine): `runs-on` becomes
-`macos-latest`, which also lets CI build and lint the app crate. Do that in the
-same change that makes the repository public.
+`.github/workflows/ci.yml` runs on GitHub-hosted runners. The `CI gate` job, on
+Linux, runs the sensitive-information scan, installer syntax, formatting, clippy
+and tests for the shared crates, the cores and their CLIs, and the UIs'
+typecheck, tests and build. The `macOS apps` job lints and tests the Tauri app
+crates. Install the lefthook hooks (`lefthook install`) to have commits and
+pushes checked on your machine first.
 
 ## Known gaps
 
