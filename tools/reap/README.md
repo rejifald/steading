@@ -16,7 +16,7 @@ locked, in use, mid-merge or mid-rebase, or holds commits only it has.
 
 The spec is [ADR 0001](docs/adr/0001-reap-sweeps-merged-worktrees.md); rule numbers in the
 code and docs refer to it. It is a companion to
-[git-tether](https://github.com/rejifald/git-tether), which keeps listed clones on their
+[git-tether](../tether/README.md), which keeps listed clones on their
 branch tip, and has the same shape: one binary that is a macOS menu-bar app without a
 subcommand and the CLI with one.
 
