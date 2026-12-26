@@ -30,7 +30,7 @@ every worktree with its pull request and reap state. The popover's design is a f
 | `app/` | `reap-app`: the Tauri tray shell; `app/ui/` is the React popover ([styleguide](docs/styleguide.md)). |
 | `install.sh` | Build, install to `~/Applications`, link the CLI as `git-reap`, login item; `--uninstall` removes them. The steps are the repo's [`scripts/install-app.sh`](../../scripts/install-app.sh). |
 | `docs/adr/` | Decisions; [0001](docs/adr/0001-reap-sweeps-merged-worktrees.md) is the spec. |
-| `scripts/check-sensitive.sh` | Keeps local paths, secrets and identities out of commits ([CLAUDE.md](CLAUDE.md) § Commits). |
+| [`../../scripts/check-sensitive.sh`](../../scripts/check-sensitive.sh) | The repo's gate that keeps local paths, secrets and identities out of commits ([root CLAUDE.md](../../CLAUDE.md) § Commits). |
 
 ## Quickstart
 
@@ -93,11 +93,12 @@ Preview the popover in a browser against fake data: `npm --prefix app/ui run dev
 | Test | `cargo test --workspace --locked` |
 | Lint | `cargo clippy --workspace --all-targets --locked -- -D warnings` |
 | Format check | `cargo fmt --all --check` |
-| Sensitive-info check | `scripts/check-sensitive.sh --all` |
+| Sensitive-info check | `scripts/check-sensitive.sh --all`, at the repository root |
 | UI typecheck / tests / build | `npm --prefix app/ui run typecheck`, `npm --prefix app/ui test -- --run`, `npm --prefix app/ui run build` |
 | Render icons from `app/icons/src/*.svg` | `scripts/render-icons.sh` |
 
-The same checks run in the git hooks (`lefthook.yml`) and in CI (`.github/workflows/ci.yml`).
+The repository's git hooks (`lefthook.yml`) run the Rust and sensitive-info checks; CI
+(`.github/workflows/ci.yml`) runs those and the UI ones.
 
 ## Configuration
 

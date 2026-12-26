@@ -10,7 +10,7 @@ only says where things are.
   tether's own (`--color-accent`, `--color-in-sync`, `--color-behind`, `--color-skipped`,
   `--color-progress`). Dark values sit under `prefers-color-scheme: dark`. Together they are
   the only place a colour, length, radius, shadow or type size is defined. The table of what
-  each token means is in [docs/styleguide.md](../docs/styleguide.md#tokens).
+  each token means is in [docs/styleguide.md](../styleguide.md#tokens).
 - Tailwind's own palette, radii, type scale and fonts are cleared, so only token utilities
   exist: `bg-surface`, `text-muted`, `rounded-control`, `text-sm`, `p-3`.
 - Spacing is a 4px grid (`--spacing: 4px`): padding, gaps and sizes are multiples of 4.
@@ -43,7 +43,7 @@ that feature's folder (`repo-list/`, `add-form/`); one used by two or more featu
 | TypeScript | `app/ui/tsconfig.json` | `npm --prefix app/ui run typecheck` | strict types |
 | Storybook 10 (react-vite) | `app/ui/.storybook/main.ts`, `preview.tsx` | `npm --prefix app/ui run storybook` (port 6006), `run build-storybook` | one story per panel of the approved boards (`Popover/*`, named like the captions), leaf components with controls (`Components/*`); `play` steps in `src/popoverSteps.ts`; the package's own stories (`packages/tray-popover/`) show here too |
 
-No visual-regression or a11y harness yet ([ADR 0005](../docs/adr/0005-the-popover-states-live-in-storybook.md)
+No visual-regression or a11y harness yet ([ADR 0005](../adr/0005-the-popover-states-live-in-storybook.md)
 § 5); stories are for looking and comparing.
 
 ## Breakpoints and artboard viewports
@@ -55,7 +55,7 @@ several states side by side, dark and light.
 
 English, sentence case, short; buttons are verbs. State words and reasons are the CLI's own
 (`STATE_LABELS` in `StateLabel.tsx`, the `details` the app sends). Paths show with `~`. Ages use
-`repo-list/ago.ts`. Full rules: [styleguide § Copy](../docs/styleguide.md#copy).
+`repo-list/ago.ts`. Full rules: [styleguide § Copy](../styleguide.md#copy).
 
 ## Design docs home
 

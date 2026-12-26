@@ -61,5 +61,5 @@ design-handover). One surface: the menu-bar popover in `app/ui/`.
 
 - `npm --prefix app/ui run dev` serves the popover against the fake API in a plain browser;
   `/?scenario=<name>` renders one of `SCENARIOS`.
-  Feed real data by passing `repos` from `target/debug/git-reap status --json` into
+  Feed real data by passing `repos` from `../../target/debug/git-reap status --json` into
   `createFakeApi({ repos })`. Headless Chrome screenshots at `--window-size=360,480`.

@@ -3,7 +3,7 @@ use std::path::Path;
 
 /// Shown when the app was compiled without building `ui/` first.
 const PLACEHOLDER: &str = "<!doctype html>\n<html><head><meta charset=\"utf-8\"><title>tether</title></head>\
-<body><p>The tether UI was not built. Run <code>npm --prefix app/ui ci &amp;&amp; npm --prefix app/ui run build</code>, \
+<body><p>The tether UI was not built. Run <code>npm ci &amp;&amp; npm --prefix tools/tether/app/ui run build</code> from the repository root, \
 or build the app with <code>cargo tauri build</code>.</p></body></html>\n";
 
 fn main() {
