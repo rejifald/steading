@@ -11,6 +11,7 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use reap_core::ctx::Ctx;
+use reap_core::disk_usage::Sizes;
 use reap_core::report::{self, Overall};
 use reap_core::state_file;
 use reap_core::sweep::{self, Swept};
@@ -167,8 +168,13 @@ fn a_volume_that_stays_low_is_announced_once_per_episode() {
 
     let first = world.sweep();
     let second = world.sweep();
-    let status =
-        report::report_with(&world.sandbox.paths, world.ctx(false).reader(), Utc::now()).unwrap();
+    let status = report::report_with(
+        &world.sandbox.paths,
+        world.ctx(false).reader(),
+        &Sizes::default(),
+        Utc::now(),
+    )
+    .unwrap();
     world.base.store(50 * MB, Ordering::SeqCst);
     let healthy = world.sweep();
     world.base.store(5 * MB, Ordering::SeqCst);
@@ -184,6 +190,64 @@ fn a_volume_that_stays_low_is_announced_once_per_episode() {
     // Healthy again ends the episode; the next one is announced afresh.
     assert!(!healthy.volumes[0].volume.is_low);
     assert!(again.volumes[0].announce_stuck);
+}
+
+/// The size the sweep's report shows for the worktree named `name`.
+fn shown_bytes(swept: &Swept, name: &str) -> u64 {
+    let rows = &swept.repos[0].report.worktrees;
+    let row = rows.iter().find(|row| row.name == name).unwrap();
+    row.size_bytes.unwrap()
+}
+
+#[test]
+fn a_low_disk_pass_does_not_measure_again_what_the_sweep_just_measured() {
+    let mut world = World::new(5);
+    let kept = world.worktree("kept", 3);
+    world.sandbox.list_clone();
+    sweep::keep(&world.sandbox.paths, kept.to_str().unwrap()).unwrap();
+    // The free space is first read after the sweep has measured the worktrees and before the
+    // pressure pass looks at them: what is written then shows only in a second measurement.
+    let ctx = world.ctx(false).with_volumes(move |_| {
+        std::fs::write(kept.join("late.bin"), vec![0_u8; 1024 * 1024])?;
+        Ok(Volume {
+            id: 1,
+            mount: "/Volumes/Fake".into(),
+            total: TOTAL,
+            available: 5 * MB,
+        })
+    });
+
+    let swept = sweep::sweep_all(&ctx, Duration::ZERO, Utc::now()).unwrap();
+
+    let holder = &swept.volumes[0].volume.holders[0];
+    assert_eq!(holder.path, "~/kept");
+    assert_eq!(holder.bytes, Some(shown_bytes(&swept, "kept")));
+}
+
+#[test]
+fn passes_that_share_sizes_measure_a_worktree_once_but_a_removal_goes_by_a_fresh_size() {
+    let mut world = World::new(50);
+    let grown = world.worktree("grown", 1);
+    world.worktree("steady", 2);
+    world.sandbox.list_clone();
+    let sizes = Arc::new(Sizes::default());
+    let start = Utc::now();
+    let sweep_at = |minutes| {
+        let ctx = world.ctx(false).with_sizes(sizes.clone());
+        let now = start + chrono::Duration::minutes(minutes);
+        sweep::sweep_all(&ctx, Duration::ZERO, now).unwrap()
+    };
+
+    let first = sweep_at(0);
+    std::fs::write(grown.join("more.bin"), vec![0_u8; 9_000_000]).unwrap();
+    let second = sweep_at(5);
+    world.base.store(5 * MB, Ordering::SeqCst);
+    let low = sweep_at(10);
+
+    assert_eq!(shown_bytes(&second, "grown"), shown_bytes(&first, "grown"));
+    // By the shown sizes `steady` is the larger and would go first.
+    assert_eq!(removed_paths(&low)[0], "~/grown");
+    assert!(low.volumes[0].removed[0].bytes >= 10 * MB);
 }
 
 #[test]

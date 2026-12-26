@@ -82,7 +82,7 @@ config cannot be read), `paused`, `needs you (n)`, `refreshing…` (a spinning a
   removed takes the `progress` wash and an inset hairline, and reads `removing…` in place of
   its meta, until the next report drops it.
 - **Sizes:** what removing the folder would free (a file hard-linked from outside it, such as
-  a package store's, does not count), in Finder's decimal units: `840 MB`, `3.2 GB`, `14 GB`.
+  a package store's, does not count), in Finder's decimal units: `840 MB`, `3.2 GB`, `14 GB`. A size can be up to 6 hours old.
 - **Repositories:** at the end, `gh`'s notes and the repos with no linked worktrees, in
   `faint`.
 - **Footer:** *Refresh* (disabled while refreshing), *Pause/Resume*, *Add repository*. While

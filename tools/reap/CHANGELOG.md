@@ -82,6 +82,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- A pass no longer measures every worktree each time, twice on a low disk, with one thread per
+  worktree: with many worktrees that kept several processor cores busy. The app keeps a measured
+  size for 6 hours, the low-disk pass reuses what the sweep just measured, and at most 4 folders
+  are walked at once. What a low-disk pass may remove is still measured in that pass.
 - The app finds the tools Homebrew installs. Started from Finder or at login it had launchd's
   `PATH`, so `git` could not run the `git-lfs` filter: saving a dirty merged worktree in a
   repository with LFS files failed with `git-lfs: command not found` and the worktree stayed

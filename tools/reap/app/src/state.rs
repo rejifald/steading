@@ -1,13 +1,14 @@
 //! What the worker, the commands and the window share, and the snapshot the popover receives
 //! after every refresh.
 
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use reap_core::Paths;
 use reap_core::discovery::{self, View};
+use reap_core::disk_usage::Sizes;
 use reap_core::report::Report;
 use serde::Serialize;
 
@@ -18,6 +19,8 @@ pub struct State {
     sender: Mutex<Sender<Event>>,
     pub report: Mutex<Option<Report>>,
     pub report_error: Mutex<Option<String>>,
+    /// The worktree sizes measured so far, shared by every pass.
+    pub sizes: Arc<Sizes>,
     pub is_refreshing: AtomicBool,
     /// The last failed action, shown until the next refresh.
     pub note: Mutex<Option<String>>,
@@ -54,6 +57,7 @@ impl State {
             sender: Mutex::new(sender),
             report: Mutex::new(None),
             report_error: Mutex::new(None),
+            sizes: Arc::default(),
             is_refreshing: AtomicBool::new(false),
             note: Mutex::new(None),
             is_picking: AtomicBool::new(false),
