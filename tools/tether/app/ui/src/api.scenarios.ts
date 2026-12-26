@@ -119,7 +119,7 @@ const longNames: Row[] = [
 
 const allInSync = regular.map((r) => ({ ...r, health: "in-sync" as const, last_sync: minutesAgo(2, now) }));
 
-/* Clone discovery (ADR 0004), `docs/design/discovery/reference/`: one entry per panel and edge. */
+/* Clone discovery (repository ADR 0004), `docs/design/discovery/reference/`: one entry per panel and edge. */
 
 const DEV = "~/Development";
 const CODE = "~/Code";

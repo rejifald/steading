@@ -55,7 +55,7 @@ with_toolchain() {
   locked
 }
 
-# Hold tether.lock (an flock, ADR 0004 rule 5) for the whole build. $^F keeps the
+# Hold tether.lock (an flock, tether's ADR 0004 rule 5) for the whole build. $^F keeps the
 # descriptor open across exec, so the lock lives as long as the build does.
 locked() {
   common_dir=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)

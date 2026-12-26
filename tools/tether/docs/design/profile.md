@@ -39,7 +39,7 @@ that feature's folder (`repo-list/`, `add-form/`); one used by two or more featu
 | Harness | Config | Command | Covers |
 |---|---|---|---|
 | Vitest + Testing Library + jsdom | `app/ui/vite.config.ts`, `src/test-setup.ts` | `npm --prefix app/ui test -- --run` | components against the fake command layer `src/api.fake.ts`: roles, names, text, interaction |
-| Vitest (package) | `packages/tray-popover/vite.config.ts` | `npm --prefix packages/tray-popover test -- --run` | the shared controls and popover pieces on their own |
+| Vitest (package) | `packages/tray-popover/vite.config.ts` | `npm --prefix packages/tray-popover test -- --run`, from the repository root | the shared controls and popover pieces on their own |
 | TypeScript | `app/ui/tsconfig.json` | `npm --prefix app/ui run typecheck` | strict types |
 | Storybook 10 (react-vite) | `app/ui/.storybook/main.ts`, `preview.tsx` | `npm --prefix app/ui run storybook` (port 6006), `run build-storybook` | one story per panel of the approved boards (`Popover/*`, named like the captions), leaf components with controls (`Components/*`); `play` steps in `src/popoverSteps.ts`; the package's own stories (`packages/tray-popover/`) show here too |
 

@@ -30,7 +30,7 @@ design-handover). One surface: the menu-bar popover in `app/ui/`.
 - Vitest + Testing Library on jsdom: `npm --prefix app/ui test -- --run`. Tests sit beside the
   source (`*.test.tsx`). Popover-level behaviour is in `src/Popover.test.tsx` against
   `createFakeApi()` (`src/api.fake.ts`). The shared pieces are tested in the package:
-  `npm --prefix packages/tray-popover test -- --run`.
+  `npm --prefix packages/tray-popover test -- --run`, from the repository root.
 - Storybook 10 (`app/ui/.storybook/`, the theme switch from the package):
   `npm --prefix app/ui run storybook` (port 6007, or the `reap-storybook` entry in
   `.claude/launch.json`), `run build-storybook`. One story per state in `src/Popover.stories.tsx`,

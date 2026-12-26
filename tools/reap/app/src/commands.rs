@@ -166,7 +166,7 @@ pub async fn delete_salvaged(
 
 /// *Find clones*: walks the scan roots on a background thread and returns at once; the
 /// popover follows it through the refreshes, one per root. Ignored while a scan runs. It only
-/// reads (ADR 0004), so it takes no lock.
+/// reads (repo ADR 0004), so it takes no lock.
 #[tauri::command]
 pub fn find_clones(state: Shared<'_>) {
     let state = state.inner().clone();
