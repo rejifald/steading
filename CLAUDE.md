@@ -21,8 +21,8 @@ From the repository root:
 - `cargo fmt --all --check` — formatting
 - `cargo clippy --workspace --all-targets --locked -- -D warnings` — lint (clippy pedantic is on
   for the workspace; `#[allow]` a lint only with a reason comment)
-- `cargo test --workspace --locked` — tests (default members are the two cores; `--workspace`
-  adds the Tauri apps, which build only on macOS)
+- `cargo test --workspace --locked` — tests (default members are the shared crates and the two
+  cores; `--workspace` adds the Tauri apps, which build only on macOS)
 - `scripts/check-sensitive.sh --all` — the sensitive-info check over every tracked file
 - `lefthook install` — once per clone, so the hooks below run (`brew install lefthook`)
 

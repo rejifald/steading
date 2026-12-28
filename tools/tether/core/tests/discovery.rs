@@ -1,5 +1,5 @@
-//! Clone discovery (ADR 0004): what a scan suggests, what `view` hides, and how a suggestion is
-//! accepted. Every walk takes the sandbox's fake `$HOME`; nothing here reads the real one.
+//! Clone discovery (repository ADR 0004): what a scan suggests, what `view` hides, and how a
+//! suggestion is accepted. Every walk takes the sandbox's fake `$HOME`; nothing here reads the real one.
 
 mod sandbox;
 

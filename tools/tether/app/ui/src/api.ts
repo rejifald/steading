@@ -89,7 +89,7 @@ export interface Snapshot {
   note: string | null;
   /** Per path, the CLI's own detail line: the skip reason or the commits to pull. */
   details: Record<string, string>;
-  /** The clones the last scan found, and where it looks (ADR 0004). */
+  /** The clones the last scan found, and where it looks (repository ADR 0004). */
   discovery: Discovery;
 }
 

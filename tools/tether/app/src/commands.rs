@@ -1,7 +1,7 @@
 //! The Tauri commands behind the popover (ADR 0002 rule 4). None runs git on
 //! the thread that calls it: a sync is only queued for the worker, and the
 //! picker, the branch lookup and `add` run on a blocking thread, and a scan
-//! for clones (ADR 0004) on a thread of its own.
+//! for clones (repository ADR 0004) on a thread of its own.
 
 use std::path::Path;
 use std::process::Command;
